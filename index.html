@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Halk Hikayeleri Dijital Uygulaması</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f4f4f9;
+      color: #222;
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, #8e44ad, #2980b9);
+      color: #fff;
+      padding: 1rem 1.5rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    header h1 { font-size: 1.4rem; margin-bottom: 0.3rem; }
+    header p { font-size: 0.95rem; opacity: 0.9; }
+
+    .nav {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.8rem;
+    }
+
+    .nav button {
+      border: none;
+      padding: 0.5rem 0.9rem;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      transition: background 0.2s, transform 0.1s;
+      backdrop-filter: blur(4px);
+    }
+
+    .nav button:hover { background: rgba(255,255,255,0.28); transform: translateY(-1px); }
+    .nav button.active { background: #fff; color: #2c3e50; font-weight: 600; }
+
+    main {
+      max-width: 1100px;
+      margin: 1.5rem auto 2.5rem;
+      padding: 0 1rem;
+    }
+
+    section {
+      display: none;
+      background: #fff;
+      border-radius: 12px;
+      padding: 1.5rem 1.4rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      margin-bottom: 1.2rem;
+    }
+    section.active { display: block; }
+
+    h2 { font-size: 1.35rem; margin-bottom: 0.6rem; color: #2c3e50; }
+    h3 { font-size: 1.1rem; margin-top: 1rem; margin-bottom: 0.3rem; color: #34495e; }
+    h4 { font-size: 1rem; margin-bottom: 0.3rem; color: #2c3e50; }
+    p { margin-bottom: 0.6rem; font-size: 0.96rem; }
+
+    ul, ol { margin-left: 1.1rem; margin-bottom: 0.6rem; }
+    li { margin-bottom: 0.3rem; font-size: 0.95rem; }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: #ecf0f1;
+      color: #555;
+      margin-right: 0.3rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .info-box {
+      border-left: 4px solid #8e44ad;
+      background: #faf5ff;
+      padding: 0.9rem 0.9rem;
+      border-radius: 8px;
+      margin: 0.8rem 0;
+      font-size: 0.92rem;
+    }
+
+    .two-column {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1rem;
+      margin-top: 0.8rem;
+    }
+
+    .card {
+      border-radius: 10px;
+      background: #fdfdfd;
+      border: 1px solid #e5e5f0;
+      padding: 0.9rem;
+      font-size: 0.93rem;
+    }
+
+    .comparison {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin-top: 0.8rem;
+    }
+
+    .comparison-column {
+      background: #fdfdfd;
+      border-radius: 10px;
+      border: 1px solid #e5e5f0;
+      padding: 0.9rem;
+    }
+    .comparison-column h3 { margin-top: 0; }
+
+    .highlight { font-weight: 600; color: #8e44ad; }
+
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: #777;
+      margin-bottom: 1rem;
+    }
+
+    /* ÖRNEK HİKÂYELER STİLİ */
+    .story-header { margin-bottom: 0.6rem; font-size: 0.95rem; color: #555; }
+    .story-meta { font-size: 0.85rem; color: #666; margin-bottom: 0.4rem; }
+    .story-type { font-size: 0.82rem; font-weight: 600; }
+
+    details {
+      background: #fafafa;
+      border-radius: 8px;
+      border: 1px solid #e3e3f0;
+      padding: 0.7rem 0.9rem;
+      font-size: 0.92rem;
+      margin-top: 0.5rem;
+    }
+
+    details summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: #2c3e50;
+      list-style: none;
+    }
+
+    details[open] summary { margin-bottom: 0.5rem; }
+    details summary::marker { display: none; }
+
+    .poem {
+      font-style: italic;
+      margin-left: 1rem;
+      white-space: pre-line;
+    }
+
+    .story-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin-top: 0.8rem;
+    }
+
+    .story-card {
+      border-radius: 10px;
+      background: #fdfdfd;
+      border: 1px solid #e5e5f0;
+      padding: 0.9rem;
+      font-size: 0.93rem;
+    }
+
+    .story-filter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin: 0.6rem 0 0.8rem;
+    }
+
+    .story-filter button {
+      border: none;
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      background: #ecf0f1;
+      color: #34495e;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .story-filter button:hover { background: #dde3e6; transform: translateY(-1px); }
+    .story-filter button.active { background: #8e44ad; color: #fff; font-weight: 600; }
+
+    /* MINI OYUNLAR */
+    .game-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0.5rem 0 1rem;
+    }
+    .game-tabs button {
+      border: none;
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      background: #ecf0f1;
+      color: #2c3e50;
+      transition: transform .1s, background .2s;
+    }
+    .game-tabs button:hover { background: #dde3e6; transform: translateY(-1px); }
+    .game-tabs button.active { background: #8e44ad; color: #fff; font-weight: 700; }
+
+    .game-panel { display: none; }
+    .game-panel.active { display: block; }
+
+    .game-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      margin: 0.8rem 0;
+    }
+    .btn {
+      border: none;
+      cursor: pointer;
+      padding: 0.55rem 0.95rem;
+      border-radius: 10px;
+      background: #8e44ad;
+      color: #fff;
+      font-weight: 650;
+      transition: transform .1s, filter .2s;
+    }
+    .btn:hover { filter: brightness(1.05); transform: translateY(-1px); }
+    .btn.secondary { background: #2980b9; }
+    .btn.gray { background: #7f8c8d; }
+    .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+    .meta {
+      font-size: 0.9rem;
+      color: #555;
+      background: #fafafa;
+      border: 1px solid #e3e3f0;
+      padding: 0.45rem 0.7rem;
+      border-radius: 10px;
+    }
+
+    /* QUIZ */
+    .quiz-box {
+      border: 1px solid #e5e5f0;
+      border-radius: 12px;
+      padding: 1rem;
+      background: #fdfdfd;
+      margin-top: 0.7rem;
+    }
+    .quiz-q {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #2c3e50;
+      margin-bottom: 0.6rem;
+    }
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.6rem;
+      margin-top: 0.6rem;
+    }
+    .choice-btn {
+      border: 1px solid #e5e5f0;
+      background: #fff;
+      border-radius: 12px;
+      padding: 0.7rem 0.8rem;
+      text-align: left;
+      cursor: pointer;
+      transition: transform .1s, background .2s, border-color .2s;
+    }
+    .choice-btn:hover { transform: translateY(-1px); background: #faf5ff; border-color: #d9c6f0; }
+    .choice-btn.correct { border-color: #2ecc71; background: #eafaf1; }
+    .choice-btn.wrong { border-color: #e74c3c; background: #fdedec; }
+    .feedback { margin-top: 0.7rem; font-weight: 700; }
+
+    /* MATCHING */
+    .match-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 0.7rem;
+      margin-top: 0.9rem;
+    }
+    .match-card {
+      border: 1px solid #e5e5f0;
+      border-radius: 12px;
+      padding: 0.9rem 0.7rem;
+      background: #fff;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      min-height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      transition: transform .1s, background .2s, border-color .2s;
+    }
+    .match-card:hover { transform: translateY(-1px); background: #faf5ff; border-color: #d9c6f0; }
+    .match-card.revealed { background: #f8f8ff; }
+    .match-card.matched { background: #eafaf1; border-color: #2ecc71; cursor: default; }
+
+    @media (max-width: 600px) {
+      header h1 { font-size: 1.15rem; }
+      .nav button { font-size: 0.8rem; padding: 0.4rem 0.75rem; }
+      section { padding: 1.1rem 1rem; }
+      .choices { grid-template-columns: 1fr; }
+      .match-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Halk Hikayeleri Dijital Uygulaması</h1>
+    <p>Halk hikayesinin tanımı, özellikleri, türleri ve türlere göre örnek metinleri keşfet.</p>
+    <div class="nav">
+      <button class="nav-btn active" data-target="ana-sayfa">Ana Sayfa</button>
+      <button class="nav-btn" data-target="tanım">Halk Hikayesi Nedir?</button>
+      <button class="nav-btn" data-target="ozellikler">Özellikleri</button>
+      <button class="nav-btn" data-target="turler">Türleri</button>
+      <button class="nav-btn" data-target="bolumler">Bölümleri</button>
+      <button class="nav-btn" data-target="destan-fark">Destanla Farkları</button>
+      <button class="nav-btn" data-target="ornekler">Örnek Hikâyeler</button>
+      <button class="nav-btn" data-target="mini-oyunlar">Mini Oyunlar</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ANA SAYFA -->
+    <section id="ana-sayfa" class="active">
+      <h2>Hoş Geldin!</h2>
+      <p>
+        Bu uygulamada, Türk halk edebiyatının önemli türlerinden biri olan
+        <span class="highlight">halk hikayelerini</span> tanıyacaksın.
+      </p>
+      <p>
+        Menüyü kullanarak halk hikayesinin tanımını, özelliklerini, türlerini, bölümlerini,
+        destanlarla arasındaki farkları ve <strong>türlere göre örnek halk hikayelerini</strong> inceleyebilirsin.
+      </p>
+
+      <div class="info-box">
+        <strong>Kısa Tanım:</strong><br>
+        Halk hikayesi; sözlü kültürde yaşayan, çoğu zaman <strong>aşk</strong> ve
+        <strong>kahramanlık</strong> gibi konuları işleyen, anlatanı belli olmayan (anonim)
+        uzun anlatılardır. Destanlardan doğmuş, zamanla yerini modern hikâyeye bırakmış ve
+        <strong>destan ile modern hikâye arasında köprü</strong> kabul edilir.
+      </div>
+
+      <h3>Bu uygulamada neler var?</h3>
+      <div class="two-column">
+        <div class="card">
+          <h4>Bilgi Kartları</h4>
+          <p>Halk hikayesinin tanımı, özellikleri ve yapısını sade bir dille öğren.</p>
+        </div>
+        <div class="card">
+          <h4>Türlere Göre Örnekler</h4>
+          <p>Aşk, dinî kahramanlık ve destanî halk hikayelerinden örnek metinler oku.</p>
+        </div>
+        <div class="card">
+          <h4>Mini Oyunlar</h4>
+          <p>Quiz ve eşleştirme oyunlarıyla öğrendiklerini eğlenerek pekiştir.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TANIM BÖLÜMÜ -->
+    <section id="tanım">
+      <h2>Halk Hikayesi Nedir?</h2>
+      <p>
+        Sözlü olarak halkın arasında yaşayan, çoğu zaman gerçeğe yakın
+        <strong>aşk</strong> ve <strong>kahramanlık</strong> gibi olaylara dayalı
+        hikayelere “halk hikayesi” ya da “halk öyküsü” denir.
+      </p>
+      <p>
+        Türk edebiyatının en eski anlatım geleneğini oluşturan
+        <strong>destanlar</strong>, zaman içinde değişerek yerini halk hikayelerine
+        bırakmıştır. Uzun süre anlatım geleneğimizin önemli bir parçası olan halk
+        hikayeleri de <strong>19. yüzyılda</strong> yerini modern hikâyeye
+        bırakmıştır. Bu yüzden halk hikayeleri,
+        <strong>destan ile modern hikâyecilik arasında bir köprü</strong> olarak
+        değerlendirilir.
+      </p>
+
+      <h3>Tarihsel Süreç</h3>
+      <p>
+        Özellikle <strong>15. yüzyıldan</strong> sonra destan geleneğinin
+        zayıflamaya başladığı ve halk arasında bu hikayelerin anlatıldığı
+        görülür. <strong>16. yüzyılda Anadolu halkı</strong> arasında halk
+        hikayeleri yaygınlaşmıştır.
+      </p>
+      <p>
+        Halk hikayesi, destan geleneğinin devamı niteliğinde olduğu için
+        <strong>yer yer destansı özellikler</strong> gösterir.
+      </p>
+
+      <h3>Dede Korkut Hikayeleri ve Geçiş Dönemi</h3>
+      <p>
+        Türk edebiyatında destandan halk hikayesine geçiş eseri olarak
+        <strong>Dede Korkut Hikayeleri</strong> kabul edilir. Bu eserde hem
+        destansı hem de halk hikayesi özellikleri bir arada bulunur. Bu da Dede
+        Korkut’un <strong>geçiş dönemi eseri</strong> olduğunu gösterir.
+      </p>
+      <p>
+        Halk hikayeleri, araştırmacılar tarafından aynı zamanda
+        <strong>hikâye ve romana geçiş eserleri</strong> şeklinde de
+        yorumlanır.
+      </p>
+
+      <h3>Kahramanlar ve Anlatıcılar</h3>
+      <p>
+        Halk hikayelerinin merkezinde, halka mal olmuş belirli kahramanlar yer
+        alır. Herkes tarafından bilinen bu kahramanların başından geçen olaylar,
+        genellikle <strong>âşıklar</strong> tarafından halka anlatılır.
+      </p>
+      <p>
+        Ellerinde <strong>saz</strong> ile hikayeleri anlatan âşıklar, anlatımı
+        <strong>nazım–nesir karışık</strong> bir şekilde sürdürür:
+      </p>
+      <ul>
+        <li>Olayların anlatıldığı yerler: <strong>nesir (düzyazı)</strong></li>
+        <li>Duyguların ve konuşmaların olduğu yerler: <strong>nazım (şiir)</strong></li>
+      </ul>
+    </section>
+
+    <!-- ÖZELLİKLER BÖLÜMÜ -->
+    <section id="ozellikler">
+      <h2>Halk Hikayesinin Özellikleri</h2>
+      <ul>
+        <li><strong>Destanlardan doğmuştur:</strong> Halk hikayeleri destan geleneğinden doğmuş, sonra modern hikâyeye geçişi hazırlamıştır.</li>
+        <li><strong>Nazım–nesir karışıktır:</strong> Olaylar düzyazı, duygular/konuşmalar şiirle aktarılır.</li>
+        <li><strong>Konular:</strong> Genellikle <strong>aşk</strong> ve <strong>kahramanlık</strong> temaları işlenir.</li>
+        <li><strong>Anlatıcılar:</strong> Meddahlar ve saz çalan âşıklar anlatır.</li>
+        <li><strong>Anonimdir:</strong> Söyleyeni belli değildir; halkın ortak malıdır.</li>
+        <li><strong>Olağanüstülük sınırlıdır:</strong> Destanlara göre daha gerçeğe yakındır.</li>
+        <li><strong>Geçiş özelliği:</strong> Destan ile roman/modern hikâye arasında köprü görevi görür.</li>
+        <li><strong>Dil:</strong> Sade ve günlük konuşma diline yakındır.</li>
+      </ul>
+    </section>
+
+    <!-- TÜRLER BÖLÜMÜ -->
+    <section id="turler">
+      <h2>Konularına Göre Halk Hikayeleri</h2>
+      <p>Konularına göre halk hikayeleri üç ana başlıkta incelenir:</p>
+
+      <div class="two-column">
+        <div class="card">
+          <h4>1. Aşk Hikayeleri</h4>
+          <p>Bu tür halk hikayelerinde temel konu <strong>aşktır</strong>.</p>
+          <p><strong>Örnekler:</strong></p>
+          <ul>
+            <li>Kerem ile Aslı</li>
+            <li>Ercişli Emrah ile Selvihan</li>
+            <li>Tahir ile Zühre</li>
+            <li>Ferhat ile Şirin</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h4>2. Dinî Temalı Kahramanlık Hikayeleri</h4>
+          <p>Bu hikayelerde dinî bir amaç uğruna yapılan <strong>kahramanlıklar</strong> ön plandadır.</p>
+          <p><strong>Örnekler:</strong></p>
+          <ul>
+            <li>Hayber Kalesi Cengi</li>
+            <li>Battal Gazi</li>
+            <li>Danişment Gazi</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h4>3. Destanî Halk Hikâyeleri</h4>
+          <p>Bu türde destansı ve olağanüstü unsurlar daha belirgindir.</p>
+          <p><strong>Örnekler:</strong></p>
+          <ul>
+            <li>Dede Korkut Hikâyeleri (Bamsı Beyrek Boyu)</li>
+            <li>Köroğlu Destanı</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- BÖLÜMLER BÖLÜMÜ -->
+    <section id="bolumler">
+      <h2>Halk Hikayesinin Bölümleri</h2>
+      <p>Türk halk öyküleri genel olarak <strong>beş bölümden</strong> oluşur:</p>
+
+      <ol>
+        <li><strong>Fasıl:</strong> Hikâyeye başlamadan önce dinleyiciyi hazırlayan türküler/şiirler.</li>
+        <li><strong>Döşeme:</strong> Giriş bölümü; tekerlemeler ve kahraman tanıtımı.</li>
+        <li><strong>Asıl Olay:</strong> Hikayenin ana ve en uzun bölümü.</li>
+        <li><strong>Dua:</strong> Hikâyenin sonlandırıldığı bölüm.</li>
+        <li><strong>Efsane:</strong> Hikâye bittikten sonra ek bir efsane bölümü.</li>
+      </ol>
+    </section>
+
+    <!-- DESTAN FARKLARI BÖLÜMÜ -->
+    <section id="destan-fark">
+      <h2>Halk Hikayesi ile Destan Arasındaki Farklar</h2>
+      <p>Halk hikayeleri destanların devamı niteliğinde olmakla birlikte aralarında önemli farklar vardır:</p>
+
+      <div class="comparison">
+        <div class="comparison-column">
+          <h3>Destan</h3>
+          <ul>
+            <li><strong>Anlatım:</strong> Genellikle tamamen <strong>manzum (şiir)</strong>.</li>
+            <li><strong>Olağanüstülük:</strong> Çok fazladır; abartı ön plandadır.</li>
+            <li><strong>Kahramanlar:</strong> Tarihî olduğuna inanılan kahramanlar sık görülür.</li>
+            <li><strong>Tarihsel yer:</strong> En eski anlatı geleneğini temsil eder.</li>
+          </ul>
+        </div>
+
+        <div class="comparison-column">
+          <h3>Halk Hikayesi</h3>
+          <ul>
+            <li><strong>Anlatım:</strong> <strong>Nazım–nesir karışık</strong>.</li>
+            <li><strong>Olağanüstülük:</strong> Daha sınırlıdır; gerçeğe yakındır.</li>
+            <li><strong>Kahramanlar:</strong> Hayalî de olabilir.</li>
+            <li><strong>Tarihsel yer:</strong> Destandan sonra gelir; modern hikâyeye geçişi hazırlar.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ÖRNEK HİKÂYELER BÖLÜMÜ (KISALTILDI) -->
+    <section id="ornekler">
+      <h2>Türlere Göre Örnek Hikâye Okuma</h2>
+      <p class="story-header">
+        Aşağıda <strong>aşk hikâyeleri</strong>, <strong>dinî temalı kahramanlık</strong> ve
+        <strong>destanî halk hikâyeleri</strong> türlerinden örnekler yer almaktadır.
+        Filtreyi kullanarak bir türü seçebilirsin.
+      </p>
+
+      <div class="story-filter">
+        <button class="story-filter-btn active" data-filter="all">Hepsi</button>
+        <button class="story-filter-btn" data-filter="ask">Aşk Hikâyeleri</button>
+        <button class="story-filter-btn" data-filter="dini">Dinî Kahramanlık</button>
+        <button class="story-filter-btn" data-filter="destani">Destanî Hikâyeler</button>
+      </div>
+
+      <div class="story-grid">
+        <div class="story-card" data-type="ask">
+          <h3>Kerem ile Aslı</h3>
+          <p class="story-meta"><span class="story-type">Tür: Aşk Hikâyesi</span></p>
+          <p>Kısaca: Kerem ile Aslı’nın kavuşmak için çıktıkları uzun yolculuk anlatılır.</p>
+        </div>
+
+        <div class="story-card" data-type="ask">
+          <h3>Ferhat ile Şirin</h3>
+          <p class="story-meta"><span class="story-type">Tür: Aşk Hikâyesi</span></p>
+          <p>Kısaca: Ferhat’ın Şirin için dağları delmesi ve yaşananlar anlatılır.</p>
+        </div>
+
+        <div class="story-card" data-type="dini">
+          <h3>Battal Gazi</h3>
+          <p class="story-meta"><span class="story-type">Tür: Dinî Kahramanlık</span></p>
+          <p>Kısaca: Battal Gazi’nin yiğitliği ve mazlumları koruması anlatılır.</p>
+        </div>
+
+        <div class="story-card" data-type="destani">
+          <h3>Köroğlu Destanı</h3>
+          <p class="story-meta"><span class="story-type">Tür: Destanî</span></p>
+          <p>Kısaca: Köroğlu’nun zulme karşı çıkışı ve yiğitliği anlatılır.</p>
+        </div>
+
+        <div class="story-card" data-type="destani">
+          <h3>Bamsı Beyrek</h3>
+          <p class="story-meta"><span class="story-type">Tür: Destanî</span></p>
+          <p>Kısaca: Beyrek’in esareti, dönüşü ve Banu Çiçek’le hikâyesi anlatılır.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MINI OYUNLAR -->
+    <section id="mini-oyunlar">
+      <h2>Mini Oyunlar</h2>
+      <p>Öğrendiklerini eğlenerek pekiştirebilirsin. Her başlattığında sorular/çiftler havuzdan <strong>rastgele</strong> gelir.</p>
+
+      <div class="game-tabs">
+        <button class="game-tab-btn active" data-game="quiz">Quiz (Çoktan Seçmeli)</button>
+        <button class="game-tab-btn" data-game="matching">Eşleştirme</button>
+      </div>
+
+      <!-- QUIZ -->
+      <div id="game-quiz" class="game-panel active">
+        <div class="game-controls">
+          <button id="quizStartBtn" class="btn">Quiz'i Başlat</button>
+          <button id="quizRestartBtn" class="btn secondary" disabled>Yeniden Başlat</button>
+          <button id="quizNextBtn" class="btn gray" disabled>Sonraki</button>
+          <span class="meta" id="quizProgress">0/0</span>
+          <span class="meta" id="quizScore">Puan: 0</span>
+        </div>
+
+        <div class="quiz-box" id="quizBox" style="display:none;">
+          <div class="quiz-q" id="quizQ">Soru burada</div>
+          <div class="choices" id="quizChoices"></div>
+          <div class="feedback" id="quizFeedback"></div>
+        </div>
+
+        <div class="info-box">
+          İpucu: “Quiz'i Başlat”a her bastığında havuzdan yeni sorular seçilir. Böylece hep aynı sorular gelmez.
+        </div>
+      </div>
+
+      <!-- MATCHING -->
+      <div id="game-matching" class="game-panel">
+        <div class="game-controls">
+          <button id="matchStartBtn" class="btn">Eşleştirmeyi Başlat</button>
+          <button id="matchRestartBtn" class="btn secondary" disabled>Yeniden Karıştır</button>
+          <span class="meta" id="matchMeta">Hamle: 0 | Eşleşen: 0/0</span>
+        </div>
+
+        <div class="match-grid" id="matchGrid"></div>
+        <div class="feedback" id="matchFeedback"></div>
+
+        <div class="info-box">
+          İpucu: “Yeniden Karıştır” dediğinde bu sefer havuzdan farklı çiftler seçilir ve kartlar karışır.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Halk Hikayeleri Uygulaması – Mini Oyunlar Eklenmiş Sürüm</footer>
+
+  <script>
+    /* =========================
+       GENEL NAV (SEKMELER)
+    ========================== */
+    const buttons = document.querySelectorAll(".nav-btn");
+    const sections = document.querySelectorAll("main section");
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.getAttribute("data-target");
+        buttons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        sections.forEach((sec) => {
+          sec.classList.toggle("active", sec.id === targetId);
+        });
+      });
+    });
+
+    /* =========================
+       ÖRNEK HİKÂYELER FİLTRE
+    ========================== */
+    const filterButtons = document.querySelectorAll(".story-filter-btn");
+    const storyCards = document.querySelectorAll(".story-card");
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const filter = btn.getAttribute("data-filter");
+        filterButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        storyCards.forEach((card) => {
+          const type = card.getAttribute("data-type");
+          card.style.display = (filter === "all" || filter === type) ? "block" : "none";
+        });
+      });
+    });
+
+    /* =========================
+       MINI OYUN TABLARI
+    ========================== */
+    const gameTabButtons = document.querySelectorAll(".game-tab-btn");
+    const gamePanels = document.querySelectorAll(".game-panel");
+
+    gameTabButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const game = btn.getAttribute("data-game");
+        gameTabButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        gamePanels.forEach(p => p.classList.remove("active"));
+        document.getElementById(game === "quiz" ? "game-quiz" : "game-matching").classList.add("active");
+      });
+    });
+
+    /* =========================
+       YARDIMCI: DİZİ KARIŞTIRMA
+    ========================== */
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    /* =========================
+       QUIZ (RASTGELE OTURUM)
+    ========================== */
+    const quizPool = [
+      { q: "Halk hikâyelerinde en çok işlenen konulardan biri hangisidir?", choices: ["Uzay yolculuğu", "Aşk ve kahramanlık", "Deniz canlıları"], answerIndex: 1 },
+      { q: "Halk hikâyesini anlatan kişiye çoğu zaman ne denir?", choices: ["Âşık", "Pilot", "Hakem"], answerIndex: 0 },
+      { q: "Halk hikâyelerinde anlatım genellikle nasıl olur?", choices: ["Sadece şiir", "Nazım–nesir karışık", "Sadece resim"], answerIndex: 1 },
+      { q: "“Kerem ile Aslı” hangi tür halk hikâyesidir?", choices: ["Aşk hikâyesi", "Dinî kahramanlık", "Bilim kurgu"], answerIndex: 0 },
+      { q: "Halk hikâyeleri destanlara göre olağanüstü olaylar açısından nasıldır?", choices: ["Daha sınırlı", "Daha fazla", "Hiç yok"], answerIndex: 0 },
+      { q: "Halk hikâyelerinde olaylar genellikle hangi kısımda düzyazıyla anlatılır?", choices: ["Nazım", "Nesir", "Kafiye"], answerIndex: 1 },
+      { q: "Dinî temalı kahramanlık hikâyelerine örnek hangisidir?", choices: ["Battal Gazi", "Ferhat ile Şirin", "Tahir ile Zühre"], answerIndex: 0 },
+      { q: "Destanî halk hikâyelerine örnek hangisidir?", choices: ["Köroğlu", "Kerem ile Aslı", "Ercişli Emrah"], answerIndex: 0 },
+      { q: "Halk hikâyesinin giriş bölümüne çoğu kaynakta ne denir?", choices: ["Döşeme", "Asıl olay", "Efsane"], answerIndex: 0 },
+      { q: "Halk hikâyeleri çoğunlukla kimin ortak malı sayılır?", choices: ["Bir yazarın", "Halkın", "Yayınevinin"], answerIndex: 1 },
+      { q: "Halk hikâyelerinde duyguların ve konuşmaların olduğu yerler genelde nasıl anlatılır?", choices: ["Şiir (nazım)", "Sadece resim", "Grafik"], answerIndex: 0 },
+      { q: "Destan ve modern hikâye arasında köprü kabul edilen tür hangisidir?", choices: ["Masal", "Halk hikâyesi", "Bilmece"], answerIndex: 1 },
+    ];
+
+    const QUIZ_QUESTION_COUNT = 5;
+    let quizSession = [];
+    let quizIndex = 0;
+    let quizScoreVal = 0;
+    let quizLocked = false;
+
+    const quizStartBtn = document.getElementById("quizStartBtn");
+    const quizRestartBtn = document.getElementById("quizRestartBtn");
+    const quizNextBtn = document.getElementById("quizNextBtn");
+    const quizProgress = document.getElementById("quizProgress");
+    const quizScoreEl = document.getElementById("quizScore");
+    const quizBox = document.getElementById("quizBox");
+    const quizQ = document.getElementById("quizQ");
+    const quizChoices = document.getElementById("quizChoices");
+    const quizFeedback = document.getElementById("quizFeedback");
+
+    function startQuiz() {
+      quizSession = shuffleArray(quizPool).slice(0, Math.min(QUIZ_QUESTION_COUNT, quizPool.length));
+      quizIndex = 0;
+      quizScoreVal = 0;
+      quizLocked = false;
+
+      quizBox.style.display = "block";
+      quizRestartBtn.disabled = false;
+      quizStartBtn.disabled = true;
+      quizNextBtn.disabled = true;
+      quizFeedback.textContent = "";
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const total = quizSession.length;
+      quizProgress.textContent = `${quizIndex + 1}/${total}`;
+      quizScoreEl.textContent = `Puan: ${quizScoreVal}`;
+      quizFeedback.textContent = "";
+      quizLocked = false;
+      quizNextBtn.disabled = true;
+
+      const item = quizSession[quizIndex];
+      quizQ.textContent = item.q;
+
+      quizChoices.innerHTML = "";
+      item.choices.forEach((c, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "choice-btn";
+        btn.textContent = c;
+        btn.addEventListener("click", () => chooseAnswer(idx));
+        quizChoices.appendChild(btn);
+      });
+    }
+
+    function chooseAnswer(selectedIndex) {
+      if (quizLocked) return;
+      quizLocked = true;
+
+      const item = quizSession[quizIndex];
+      const buttons = quizChoices.querySelectorAll(".choice-btn");
+      buttons.forEach((b) => (b.disabled = true));
+
+      if (selectedIndex === item.answerIndex) {
+        quizScoreVal += 1;
+        buttons[selectedIndex].classList.add("correct");
+        quizFeedback.textContent = "✅ Doğru!";
+      } else {
+        buttons[selectedIndex].classList.add("wrong");
+        buttons[item.answerIndex].classList.add("correct");
+        quizFeedback.textContent = "❌ Olmadı, doğru cevap yeşil olandı.";
+      }
+
+      quizScoreEl.textContent = `Puan: ${quizScoreVal}`;
+
+      if (quizIndex < quizSession.length - 1) {
+        quizNextBtn.disabled = false;
+      } else {
+        quizNextBtn.disabled = true;
+        quizFeedback.textContent += `  🎉 Quiz bitti! Toplam puanın: ${quizScoreVal}/${quizSession.length}`;
+        quizStartBtn.disabled = false; // tekrar başlatabilsin
+      }
+    }
+
+    quizStartBtn.addEventListener("click", startQuiz);
+    quizRestartBtn.addEventListener("click", () => {
+      quizStartBtn.disabled = false;
+      quizRestartBtn.disabled = true;
+      quizNextBtn.disabled = true;
+      quizBox.style.display = "none";
+      quizProgress.textContent = "0/0";
+      quizScoreEl.textContent = "Puan: 0";
+      quizFeedback.textContent = "";
+      quizChoices.innerHTML = "";
+    });
+
+    quizNextBtn.addEventListener("click", () => {
+      if (quizIndex < quizSession.length - 1) {
+        quizIndex++;
+        renderQuizQuestion();
+      }
+    });
+
+    /* =========================
+       EŞLEŞTİRME (RASTGELE OTURUM)
+    ========================== */
+    const matchPairsPool = [
+      { id: 1, text: "Kerem ile Aslı" },   { id: 1, text: "Aşk hikâyesi" },
+      { id: 2, text: "Battal Gazi" },      { id: 2, text: "Dinî kahramanlık" },
+      { id: 3, text: "Bamsı Beyrek" },     { id: 3, text: "Destanî hikâye" },
+      { id: 4, text: "Nazım–nesir" },      { id: 4, text: "Şiir + düzyazı birlikte" },
+      { id: 5, text: "Âşık" },             { id: 5, text: "Hikâyeyi anlatan kişi" },
+
+      { id: 6, text: "Döşeme" },           { id: 6, text: "Halk hikâyesinin giriş bölümü" },
+      { id: 7, text: "Asıl olay" },        { id: 7, text: "Hikâyenin en uzun kısmı" },
+      { id: 8, text: "Köroğlu" },          { id: 8, text: "Destanî halk hikâyesi örneği" },
+      { id: 9, text: "Hayber Kalesi Cengi" }, { id: 9, text: "Dinî destansı anlatı örneği" },
+      { id: 10, text: "Anonim" },          { id: 10, text: "Söyleyeni belli olmayan" },
+    ];
+
+    const MATCH_PAIR_COUNT = 5;
+    let matchSessionCards = [];
+
+    const matchStartBtn = document.getElementById("matchStartBtn");
+    const matchRestartBtn = document.getElementById("matchRestartBtn");
+    const matchGrid = document.getElementById("matchGrid");
+    const matchMeta = document.getElementById("matchMeta");
+    const matchFeedback = document.getElementById("matchFeedback");
+
+    const matchState = {
+      openCards: [],
+      lock: false,
+      moves: 0,
+      matchedCount: 0,
+      totalPairs: 0,
+    };
+
+    function updateMatchMeta() {
+      matchMeta.textContent = `Hamle: ${matchState.moves} | Eşleşen: ${matchState.matchedCount}/${matchState.totalPairs}`;
+    }
+
+    function startMatching() {
+      initMatchingBoard();
+      matchRestartBtn.disabled = false;
+      matchStartBtn.disabled = true;
+    }
+
+    function initMatchingBoard() {
+      matchGrid.innerHTML = "";
+      matchFeedback.textContent = "";
+      matchState.openCards = [];
+      matchState.lock = false;
+      matchState.moves = 0;
+      matchState.matchedCount = 0;
+
+      const uniqueIds = Array.from(new Set(matchPairsPool.map(p => p.id)));
+      const selectedIds = shuffleArray(uniqueIds).slice(0, Math.min(MATCH_PAIR_COUNT, uniqueIds.length));
+
+      matchSessionCards = [];
+      selectedIds.forEach(id => {
+        matchSessionCards.push(...matchPairsPool.filter(p => p.id === id));
+      });
+
+      matchState.totalPairs = selectedIds.length;
+      updateMatchMeta();
+
+      const shuffled = shuffleArray(matchSessionCards);
+
+      shuffled.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "match-card";
+        card.setAttribute("data-id", item.id);
+        card.setAttribute("data-text", item.text);
+        card.textContent = "❓";
+
+        card.addEventListener("click", () => onMatchCardClick(card));
+        matchGrid.appendChild(card);
+      });
+    }
+
+    function onMatchCardClick(card) {
+      if (matchState.lock) return;
+      if (card.classList.contains("matched")) return;
+      if (matchState.openCards.includes(card)) return;
+
+      // aç
+      card.classList.add("revealed");
+      card.textContent = card.getAttribute("data-text");
+      matchState.openCards.push(card);
+
+      if (matchState.openCards.length === 2) {
+        matchState.lock = true;
+        matchState.moves += 1;
+        updateMatchMeta();
+
+        const [c1, c2] = matchState.openCards;
+        const id1 = c1.getAttribute("data-id");
+        const id2 = c2.getAttribute("data-id");
+
+        if (id1 === id2) {
+          // eşleşti
+          setTimeout(() => {
+            c1.classList.add("matched");
+            c2.classList.add("matched");
+            c1.classList.remove("revealed");
+            c2.classList.remove("revealed");
+
+            matchState.matchedCount += 1;
+            matchState.openCards = [];
+            matchState.lock = false;
+            updateMatchMeta();
+
+            if (matchState.matchedCount === matchState.totalPairs) {
+              matchFeedback.textContent = "🎉 Harika! Hepsini eşleştirdin!";
+              matchStartBtn.disabled = false; // isterse tekrar başlatabilsin
+            }
+          }, 350);
+        } else {
+          // yanlış - kapat
+          setTimeout(() => {
+            c1.classList.remove("revealed");
+            c2.classList.remove("revealed");
+            c1.textContent = "❓";
+            c2.textContent = "❓";
+            matchState.openCards = [];
+            matchState.lock = false;
+          }, 700);
+        }
+      }
+    }
+
+    matchStartBtn.addEventListener("click", startMatching);
+    matchRestartBtn.addEventListener("click", initMatchingBoard);
+  </script>
+</body>
+</html>
